@@ -1,0 +1,205 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Trivia</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 16px;
+      min-height: 100vh;
+      background: linear-gradient(145deg, #eaf5ff, #c9dfff);
+      color: #102b50;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    main { width: min(100%, 640px); margin: 0 auto; }
+    header { margin-bottom: 20px; }
+    h1 { margin: 0; font-size: clamp(2.6rem, 9vw, 4rem); line-height: 1.1; letter-spacing: -.06em; }
+    .stats { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    [hidden] { display: none !important; }
+    .stats p { margin: 0; padding: 6px 12px; border-radius: 999px; background: #d9eaff; font-weight: 650; }
+    .card { background: #fff; border: 1px solid #c9def8; border-radius: 24px; padding: clamp(18px, 5vw, 36px); box-shadow: 0 16px 40px #19477c20; }
+    h2 { margin: 0 0 20px; font-size: clamp(1.35rem, 5vw, 1.85rem); line-height: 1.3; }
+    #answers { display: grid; gap: 10px; }
+    .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 10px; }
+    .levels button { font-weight: 700; text-align: center; }
+    button { font: inherit; cursor: pointer; border-radius: 12px; padding: 12px 16px; }
+    .page-navigation {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+    .page-link {
+      border-radius: 12px;
+      padding: 8px 12px;
+      background: #f2f7ff;
+      border: 1px solid #c4dcfa;
+      color: #102b50;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .page-link:hover { background: #deedff; border-color: #1764cf; }
+    button:focus-visible, .page-link:focus-visible, h2:focus-visible { outline: 3px solid #1764cf; outline-offset: 3px; }
+    .answer { background: #f2f7ff; border: 1px solid #c4dcfa; color: #102b50; text-align: left; }
+    .answer:hover:enabled { background: #deedff; border-color: #1764cf; }
+    .answer:disabled { cursor: default; }
+    .correct { background: #e0f4e7; border-color: #47805d; color: #1b512e; }
+    .incorrect { background: #fce8e7; border-color: #ad5652; color: #802d2a; }
+    #feedback { min-height: 1.5em; margin: 16px 0 0; }
+    #next { margin-top: 12px; border: 1px solid transparent; background: #1258b7; color: white; font-weight: 650; }
+    #next:disabled { background: #e5effb; color: #4b6482; cursor: default; }
+  </style>
+</head>
+<body>
+  <nav class="page-navigation" aria-label="Site navigation">
+    <a class="page-link" href="fromscratch.html" target="_blank" rel="noopener">From Scratch (opens in a new tab)</a>
+  </nav>
+  <main>
+    <header>
+      <h1>Quick Trivia</h1>
+      <div id="stats" class="stats" hidden>
+        <p id="progress"></p>
+        <p id="score" aria-live="polite"></p>
+      </div>
+    </header>
+    <section id="setup" class="card" aria-labelledby="difficulty-title">
+      <h2 id="difficulty-title" tabindex="-1">Choose a difficulty</h2>
+      <div class="levels">
+        <button class="answer" type="button" data-level="Easy">Easy</button>
+        <button class="answer" type="button" data-level="Medium">Medium</button>
+        <button class="answer" type="button" data-level="Hard">Hard</button>
+      </div>
+    </section>
+    <section id="quiz" class="card" aria-labelledby="question" hidden>
+      <h2 id="question" tabindex="-1"></h2>
+      <div id="answers" role="group" aria-labelledby="question"></div>
+      <p id="feedback" role="status"></p>
+      <button id="next" type="button" disabled>Next question</button>
+    </section>
+  </main>
+  <script>
+    const questionSets = {
+      Easy: [
+        { prompt: 'Which planet is known as the Red Planet?', choices: ['Venus', 'Mars', 'Mercury', 'Jupiter'], correct: 1 },
+        { prompt: 'How many sides does a hexagon have?', choices: ['Five', 'Seven', 'Eight', 'Six'], correct: 3 },
+        { prompt: 'Which is the largest ocean on Earth?', choices: ['Pacific Ocean', 'Atlantic Ocean', 'Indian Ocean', 'Arctic Ocean'], correct: 0 },
+        { prompt: 'Which element has the chemical symbol Au?', choices: ['Silver', 'Aluminum', 'Gold', 'Iron'], correct: 2 },
+        { prompt: 'Who wrote Pride and Prejudice?', choices: ['Mary Shelley', 'Jane Austen', 'Emily Brontë', 'Louisa May Alcott'], correct: 1 },
+        { prompt: 'What is the capital of Canada?', choices: ['Toronto', 'Vancouver', 'Montreal', 'Ottawa'], correct: 3 },
+        { prompt: 'Which instrument typically has 88 keys?', choices: ['Piano', 'Violin', 'Trumpet', 'Clarinet'], correct: 0 },
+        { prompt: 'Which of these animals is a mammal?', choices: ['Crocodile', 'Octopus', 'Dolphin', 'Penguin'], correct: 2 }
+      ],
+      Medium: [
+        { prompt: 'Which country contains the ancient city of Petra?', choices: ['Egypt', 'Turkey', 'Jordan', 'Greece'], correct: 2 },
+        { prompt: 'Which blood cells carry oxygen?', choices: ['Platelets', 'Red blood cells', 'White blood cells', 'Stem cells'], correct: 1 },
+        { prompt: 'Who painted The Persistence of Memory?', choices: ['Pablo Picasso', 'Frida Kahlo', 'Claude Monet', 'Salvador Dalí'], correct: 3 },
+        { prompt: 'What is the smallest prime number greater than 20?', choices: ['23', '21', '27', '29'], correct: 0 },
+        { prompt: 'Which planet has a moon named Triton?', choices: ['Saturn', 'Uranus', 'Neptune', 'Jupiter'], correct: 2 },
+        { prompt: 'What instrument measures atmospheric pressure?', choices: ['Anemometer', 'Barometer', 'Hygrometer', 'Seismometer'], correct: 1 },
+        { prompt: 'Which language was used to write the original Don Quixote?', choices: ['Portuguese', 'Italian', 'French', 'Spanish'], correct: 3 },
+        { prompt: 'Which river runs through Budapest?', choices: ['Danube', 'Rhine', 'Rhône', 'Seine'], correct: 0 }
+      ],
+      Hard: [
+        { prompt: 'Which element has atomic number 74?', choices: ['Tantalum', 'Rhenium', 'Tungsten', 'Osmium'], correct: 2 },
+        { prompt: 'Which treaty formally ended the War of 1812?', choices: ['Treaty of Paris', 'Treaty of Ghent', 'Treaty of Utrecht', 'Treaty of Tordesillas'], correct: 1 },
+        { prompt: 'What is the SI unit of catalytic activity?', choices: ['Becquerel', 'Siemens', 'Weber', 'Katal'], correct: 3 },
+        { prompt: 'Who wrote The Master and Margarita?', choices: ['Mikhail Bulgakov', 'Boris Pasternak', 'Nikolai Gogol', 'Ivan Turgenev'], correct: 0 },
+        { prompt: 'Which moon is the largest in the solar system?', choices: ['Titan', 'Callisto', 'Ganymede', 'Io'], correct: 2 },
+        { prompt: 'Which composer wrote the Turangalîla-Symphonie?', choices: ['Maurice Ravel', 'Olivier Messiaen', 'Pierre Boulez', 'Claude Debussy'], correct: 1 },
+        { prompt: 'Which strait links the Red Sea with the Gulf of Aden?', choices: ['Strait of Hormuz', 'Strait of Malacca', 'Bosporus', 'Bab el-Mandeb'], correct: 3 },
+        { prompt: 'Which process converts nitrate into gaseous nitrogen compounds?', choices: ['Denitrification', 'Nitrification', 'Ammonification', 'Nitrogen fixation'], correct: 0 }
+      ]
+    };
+
+    const progress = document.getElementById('progress');
+    const scoreLabel = document.getElementById('score');
+    const question = document.getElementById('question');
+    const answers = document.getElementById('answers');
+    const feedback = document.getElementById('feedback');
+    const next = document.getElementById('next');
+    const stats = document.getElementById('stats');
+    const setup = document.getElementById('setup');
+    const quiz = document.getElementById('quiz');
+    const difficultyTitle = document.getElementById('difficulty-title');
+    let difficulty;
+    let questions;
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    function showQuestion() {
+      const item = questions[current];
+      answered = false;
+      progress.textContent = difficulty + ' · Question ' + (current + 1) + ' of ' + questions.length;
+      scoreLabel.textContent = 'Score: ' + score;
+      question.textContent = item.prompt;
+      feedback.textContent = '';
+      next.textContent = current === questions.length - 1 ? 'See results' : 'Next question';
+      next.disabled = true;
+      answers.replaceChildren();
+      item.choices.forEach((choice, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'answer';
+        button.textContent = choice;
+        button.addEventListener('click', () => submitAnswer(index));
+        answers.append(button);
+      });
+    }
+
+    function submitAnswer(selected) {
+      if (answered) return;
+      answered = true;
+      const item = questions[current];
+      const isCorrect = selected === item.correct;
+      if (isCorrect) score++;
+      scoreLabel.textContent = 'Score: ' + score;
+      feedback.textContent = isCorrect ? 'Correct!' : 'The correct answer is ' + item.choices[item.correct] + '.';
+      answers.children[item.correct].classList.add('correct');
+      if (!isCorrect) answers.children[selected].classList.add('incorrect');
+      for (const button of answers.children) button.disabled = true;
+      next.disabled = false;
+      next.focus();
+    }
+
+    next.addEventListener('click', () => {
+      if (current === questions.length) {
+        quiz.hidden = true;
+        stats.hidden = true;
+        setup.hidden = false;
+        difficultyTitle.focus();
+        return;
+      } else if (answered) {
+        current++;
+        if (current < questions.length) {
+          showQuestion();
+        } else {
+          progress.textContent = 'Quiz complete';
+          question.textContent = 'You answered ' + score + ' of ' + questions.length + ' correctly.';
+          answers.replaceChildren();
+          feedback.textContent = '';
+          next.textContent = 'Play again';
+        }
+      }
+      question.focus();
+    });
+
+    for (const button of setup.querySelectorAll('[data-level]')) {
+      button.addEventListener('click', () => {
+        difficulty = button.dataset.level;
+        questions = questionSets[difficulty];
+        current = 0;
+        score = 0;
+        setup.hidden = true;
+        stats.hidden = false;
+        quiz.hidden = false;
+        showQuestion();
+        question.focus();
+      });
+    }
+  </script>
+</body>
+</html>
