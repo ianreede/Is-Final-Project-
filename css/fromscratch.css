@@ -1,0 +1,89 @@
+body {
+    margin: 0;
+    background: whitesmoke;
+    color: #20332b;
+    font-family: system-ui, sans-serif;
+    line-height: 1.6;
+}
+
+nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 1rem;
+    list-style: none;
+    background: #e1ede5;
+}
+
+nav a {
+    color: #21563e;
+    font-weight: 650;
+}
+
+main {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+}
+
+.running-intro {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.running-intro h1 {
+    color: #21563e;
+    font-family: Georgia, serif;
+    line-height: 1.2;
+}
+
+.running-intro img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+}
+
+.running-tips {
+    padding: 1rem 1.25rem;
+    border: 1px solid #d3e1d7;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.running-tips > ol {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.running-tips > ol > li + li {
+    margin-top: 0.75rem;
+}
+
+.running-video,
+.tableauPlaceholder {
+    max-width: 35rem;
+    margin: 1.5rem auto 0;
+}
+
+.running-video iframe {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 0.75rem;
+}
+
+.tableauPlaceholder iframe,
+.tableauPlaceholder object,
+.tableauPlaceholder img {
+    display: block;
+    max-width: 100%;
+    margin-inline: auto;
+}
+
+.tableauPlaceholder img {
+    height: auto;
+}
